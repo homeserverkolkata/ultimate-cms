@@ -1,0 +1,40 @@
+
+{% set variant = data.get('variant','left-image') %}
+{% set aspect = data.get('image_aspect','16:9').replace(':','-') %}
+<div class="section" data-aos="{{ (data.get('anim',{})).get('type','') }}" data-aos-delay="{{ (data.get('anim',{})).get('delay','') }}" data-aos-duration="{{ (data.get('anim',{})).get('duration','') }}">
+  {% if variant in ['left-image','right-image'] %}
+    <div class="preview-hero" style="display:grid;grid-template-columns:1.2fr .8fr;gap:1.2rem;align-items:center">
+      {% if variant == 'right-image' %}
+        <div>
+          <h3 class="{{ data.get('title_size','text-2xl') }}">{{ s.title or page.title }}</h3>
+          <p class="small {{ data.get('text_size','text-md') }}">{{ data.get('subtitle','') }}</p>
+          {% if data.get('cta_text') %}<a class="btn" href="{{ data.get('cta_link','/') }}">{{ data.get('cta_text') }}</a>{% endif %}
+        </div>
+        {% if data.get('image') %}
+          <div class="aspect aspect-{{ aspect|lower }}"><img src="{{ data.get('image') }}"></div>
+        {% endif %}
+      {% else %}
+        {% if data.get('image') %}
+          <div class="aspect aspect-{{ aspect|lower }}"><img src="{{ data.get('image') }}"></div>
+        {% endif %}
+        <div>
+          <h3 class="{{ data.get('title_size','text-2xl') }}">{{ s.title or page.title }}</h3>
+          <p class="small {{ data.get('text_size','text-md') }}">{{ data.get('subtitle','') }}</p>
+          {% if data.get('cta_text') %}<a class="btn" href="{{ data.get('cta_link','/') }}">{{ data.get('cta_text') }}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  {% elif variant == 'background' %}
+    <div class="preview-hero" style="background-image:url('{{ data.get('image','') }}');background-size:cover;background-position:center">
+      <h3 class="{{ data.get('title_size','text-2xl') }}">{{ s.title or page.title }}</h3>
+      <p class="small {{ data.get('text_size','text-md') }}">{{ data.get('subtitle','') }}</p>
+      {% if data.get('cta_text') %}<a class="btn" href="{{ data.get('cta_link','/') }}">{{ data.get('cta_text') }}</a>{% endif %}
+    </div>
+  {% else %}
+    <div class="preview-hero">
+      <h3 class="{{ data.get('title_size','text-2xl') }}">{{ s.title or page.title }}</h3>
+      <p class="small {{ data.get('text_size','text-md') }}">{{ data.get('subtitle','') }}</p>
+      {% if data.get('cta_text') %}<a class="btn" href="{{ data.get('cta_link','/') }}">{{ data.get('cta_text') }}</a>{% endif %}
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,9 @@
+
+<div class="section" data-aos="{{ (data.get('anim',{})).get('type','') }}" data-aos-delay="{{ (data.get('anim',{})).get('delay','') }}" data-aos-duration="{{ (data.get('anim',{})).get('duration','') }}">
+  {% if s.title %}<div class="section-title"><h2 class="{{ data.get('title_size','text-xl') }}">{{ s.title }}</h2></div>{% endif %}
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    {% for img in data.get('images',[]) %}
+      <img src="{{ img }}" style="width:100%;border-radius:.6rem;border:1px solid #e5e7eb">
+    {% endfor %}
+  </div>
+</div>

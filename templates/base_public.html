@@ -1,0 +1,58 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta_title or settings.site_name }} - {{ settings.site_name }}</title>
+  <meta name="description" content="{{ meta_description or settings.tagline }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+  <!-- AOS -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <!-- Swiper -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css"/>
+  <script defer src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+  {% set theme = settings.active_theme or None %}
+  {% set tokens = (theme.tokens_json and (theme.tokens_json|loads)) or {} %}
+  <style>
+    :root{ --from: {{ theme.gradient_from if theme else '#14b8a6' }}; --to: {{ theme.gradient_to if theme else '#06b6d4' }}; --text: {{ theme.text_color if theme else '#ffffff' }}; --radius: {{ tokens.get('radius', '1rem') }}; --shadow: {{ tokens.get('shadow', '0 4px 20px rgba(0,0,0,.08)') }}; --content-width: {{ tokens.get('content_width','1100px') }}; }
+    .container{max-width: var(--content-width)}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand">
+        <img src="{{ snippet('site.logo_url', url_for('static', filename='img/favicon.svg')) }}" alt="logo">
+        <div>
+          <div>{{ settings.site_name }}</div>
+          <div class="small tagline">{{ settings.tagline }}</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        {% for it in nav_menu_items %}
+          {% if it.page_id %}
+            {% set pg_list = pages_all | selectattr('id','equalto', it.page_id) | list %}
+            {% if pg_list %}
+              <a href="{{ url_for('page', slug=pg_list[0].slug) }}">{{ it.label }}</a>
+            {% endif %}
+          {% else %}
+            <a href="{{ it.url }}">{{ it.label }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </nav>
+
+  {% block content %}{% endblock %}
+
+  <footer class="footer">
+    <div class="container">
+      © {{ datetime.utcnow().year }} {{ settings.site_name }} • {{ settings.footer_text }}
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>Settings</h2>
+  <form method="post" class="form-grid">
+    <div><label>Site Name</label><input type="text" name="site_name" value="{{ s.site_name }}"></div>
+    <div><label>Tagline</label><input type="text" name="tagline" value="{{ s.tagline }}"></div>
+    <div class="form-grid single"><label>Footer Text</label><input type="text" name="footer_text" value="{{ s.footer_text }}"></div>
+    <div><label>UPI ID (VPA)</label><input type="text" name="upi_id" placeholder="name@bank" value="{{ s.upi_id }}"></div>
+    <div><label>UPI Name</label><input type="text" name="upi_name" placeholder="Your Name" value="{{ s.upi_name }}"></div>
+    <div><label>Razorpay Key ID</label><input type="text" name="rzp_key_id" value="{{ s.rzp_key_id }}"></div>
+    <div><label>Razorpay Key Secret</label><input type="text" name="rzp_key_secret" value="{{ s.rzp_key_secret }}"></div>
+    <div><button class="btn" type="submit">Save</button></div>
+  </form>
+{% endblock %}

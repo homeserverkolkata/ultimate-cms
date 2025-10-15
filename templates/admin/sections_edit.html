@@ -1,0 +1,147 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>{{ 'Edit Section' if section else 'New Section' }} • {{ page.title }}</h2>
+  {% set stype = section.type if section else request.args.get('type','richtext') %}
+  <form method="post" class="form-grid single">
+    <div class="form-grid">
+      <div><label>Type</label>
+        <select name="type">
+          {% for t in ['hero','richtext','cards','gallery','faq'] %}
+          <option value="{{t}}" {% if stype==t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div><label>Order</label><input type="number" name="order" value="{{ section.order if section else 0 }}"></div>
+      <div><label>Title</label><input type="text" name="title" value="{{ section.title if section else '' }}"></div>
+    </div>
+
+    {% set data = section.content_json and (section.content_json|loads) or {} %}
+
+    <div id="fields">
+      {% if stype == 'richtext' %}
+        <label>HTML</label><textarea class="wys" name="html">{{ data.get('html','') }}</textarea>
+      {% elif stype == 'hero' %}
+        <div class="form-grid">
+          <div><label>Subtitle</label><input type="text" name="subtitle" value="{{ data.get('subtitle','') }}"></div>
+          <div><label>Image URL</label><input type="text" name="image" value="{{ data.get('image','/static/img/hero1.png') }}"></div>
+          <div><label>CTA Text</label><input type="text" name="cta_text" value="{{ data.get('cta_text','Donate') }}"></div>
+          <div><label>CTA Link</label><input type="text" name="cta_link" value="{{ data.get('cta_link','/donate') }}"></div>
+          <div><label>Hero Variant</label>
+            <select name="variant">
+              {% for v in ['left-image','right-image','background','minimal'] %}
+              <option value="{{v}}" {% if data.get('variant','left-image')==v %}selected{% endif %}>{{ v }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      {% elif stype == 'cards' %}
+        <div>
+          <label>Select Cards (placeable anywhere)</label>
+          <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+            {% set sel = data.get('card_ids',[]) %}
+            {% for c in cards %}
+              <label style="display:block;background:#fff;border:1px solid #e5e7eb;border-radius:.6rem;padding:.5rem">
+                <input type="checkbox" name="card_ids" value="{{ c.id }}" {% if c.id in sel %}checked{% endif %}>
+                <span style="font-weight:600">{{ c.title }}</span>
+                <div class="small">{{ c.subtitle }}</div>
+              </label>
+            {% endfor %}
+          </div>
+          <div style="margin-top:.6rem">
+            <label>Cards Layout</label>
+            <select name="layout">
+              {% for l in ['grid-2','grid-3','grid-4','carousel'] %}
+              <option value="{{l}}" {% if data.get('layout','grid-3')==l %}selected{% endif %}>{{ l }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      {% elif stype == 'gallery' %}
+        <label>Image URLs (one per line)</label><textarea name="images">{{ '\\n'.join(data.get('images',[])) }}</textarea>
+      {% elif stype == 'faq' %}
+        <label>FAQ (one per line as <code>Question|Answer</code>)</label>
+        <textarea name="faq_lines">{% for it in data.get('items',[]) %}{{ it.q }}|{{ it.a }}{% if not loop.last %}\n{% endif %}{% endfor %}</textarea>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h3>Common Design Controls</h3>
+      <div class="form-grid">
+        <div>
+          <label>Animation Type</label>
+          <select name="anim_type">
+            {% for a in ['','fade','fade-up','fade-down','fade-left','fade-right','zoom-in','zoom-out','flip-left','flip-right','slide-up','slide-down'] %}
+            <option value="{{a}}" {% if data.get('anim',{}).get('type','')==a %}selected{% endif %}>{{ a if a else 'none' }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div><label>Animation Delay (ms)</label><input type="number" name="anim_delay" value="{{ data.get('anim',{}).get('delay','') }}"></div>
+        <div><label>Animation Duration (ms)</label><input type="number" name="anim_duration" value="{{ data.get('anim',{}).get('duration','1000') }}"></div>
+      </div>
+
+      <div class="form-grid">
+        <div><label>Title Size</label>
+          <select name="title_size">
+            {% for s in ['text-md','text-lg','text-xl','text-2xl','text-3xl'] %}
+            <option value="{{s}}" {% if data.get('title_size','text-xl')==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div><label>Body Text Size</label>
+          <select name="text_size">
+            {% for s in ['text-sm','text-md','text-lg','text-xl'] %}
+            <option value="{{s}}" {% if data.get('text_size','text-md')==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div><label>Align</label>
+          <select name="align">
+            {% for a in ['align-left','align-center','align-right'] %}
+            <option value="{{a}}" {% if data.get('align','align-left')==a %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div><label>Weight</label>
+          <select name="weight">
+            {% for w in ['weight-400','weight-600','weight-700'] %}
+            <option value="{{w}}" {% if data.get('weight','weight-400')==w %}selected{% endif %}>{{ w }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div><label>Image Aspect</label>
+          <select name="image_aspect">
+            {% for a in ['1:1','4:3','16:9','21:9','3:4'] %}
+            <option value="{{a}}" {% if data.get('image_aspect','16:9')==a %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if stype == 'cards' %}
+          <div><label>Card Title Size</label>
+            <select name="card_title_size">
+              {% for s in ['text-md','text-lg','text-xl'] %}
+              <option value="{{s}}" {% if data.get('card_title_size','text-lg')==s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div><label>Card Text Size</label>
+            <select name="card_text_size">
+              {% for s in ['text-sm','text-md','text-lg'] %}
+              <option value="{{s}}" {% if data.get('card_text_size','text-md')==s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:.5rem;margin-top:.6rem">
+      <button class="btn" type="submit">Save</button>
+      <a class="btn outline" href="{{ url_for('admin_sections_list', pid=page.id) }}">Back</a>
+    </div>
+  </form>
+  <script>document.addEventListener('DOMContentLoaded', ()=>{ initWysiwyg('textarea.wys'); });</script>
+{% endblock %}

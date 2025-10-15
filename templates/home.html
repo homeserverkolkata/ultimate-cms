@@ -1,0 +1,32 @@
+
+{% extends "base_public.html" %}
+{% block content %}
+  <div class="container">
+    <div class="hero" data-aos="fade">
+      <div>
+        <div class="small">{{ snippet('home.kicker','Modern Flask CMS') }}</div>
+        <h1>{{ snippet('home.h1','Build. Edit. Animate. Accept Payments.') }}</h1>
+        <p>{{ snippet('home.lead','Edit pages, cards, themes & payments from a friendly admin. Add animations, size and crop images easily.') }}</p>
+        <div class="cta">
+          <a href="{{ url_for('donate') }}" class="btn">{{ snippet('home.cta_primary','Donate Now') }}</a>
+          <a href="{{ url_for('admin_login') }}" class="btn outline">{{ snippet('home.cta_admin','Admin') }}</a>
+        </div>
+      </div>
+      <div><img src="{{ url_for('static', filename='img/hero1.png') }}" alt="hero"></div>
+    </div>
+
+    <div class="section" data-aos="fade-up">
+      <h2>{{ snippet('home.highlights','Highlights') }}</h2>
+      <div class="grid cards">
+        {% for c in cards %}
+        <div class="card">
+          <div class="aspect aspect-16-9"><img src="{{ c.image_url }}" alt="{{ c.title }}"></div>
+          <h3>{{ c.title }}</h3>
+          <p>{{ c.subtitle }}</p>
+          <a class="btn" href="{{ c.cta_link }}">{{ c.cta_text }}</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,30 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+    <h2>Snippets</h2>
+    <a class="btn" href="{{ url_for('admin_snippets_new') }}">New Snippet</a>
+  </div>
+  <form method="get" style="margin-bottom:.6rem">
+    <input type="text" name="q" placeholder="Search keys or content" value="{{ q }}">
+    <button class="btn gray" type="submit">Search</button>
+  </form>
+  <table class="table">
+    <thead><tr><th>Key</th><th>Description</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for sn in snippets %}
+      <tr>
+        <td><code class="inline">{{ sn.key }}</code></td>
+        <td>{{ sn.description }}</td>
+        <td>{{ sn.updated_at.strftime("%Y-%m-%d %H:%M") if sn.updated_at else '—' }}</td>
+        <td style="text-align:right">
+          <a class="btn outline" href="{{ url_for('admin_snippets_edit', sid=sn.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin_snippets_delete', sid=sn.id) }}" style="display:inline" onsubmit="return confirm('Delete snippet?')">
+            <button class="btn outline" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

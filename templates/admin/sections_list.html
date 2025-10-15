@@ -1,0 +1,30 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+    <h2>Sections • {{ page.title }}</h2>
+    <div>
+      <a class="btn" href="{{ url_for('admin_sections_new', pid=page.id) }}">Add Section</a>
+    </div>
+  </div>
+  <table class="table" id="sectionsTable">
+    <thead><tr><th>Order</th><th>Type</th><th>Title</th><th></th></tr></thead>
+    <tbody>
+      {% for s in sections %}
+      <tr data-id="{{ s.id }}">
+        <td>{{ s.order }}</td>
+        <td><code class="inline">{{ s.type }}</code></td>
+        <td>{{ s.title }}</td>
+        <td style="text-align:right">
+          <a class="btn outline" href="{{ url_for('admin_sections_edit', sid=s.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin_sections_delete', sid=s.id) }}" style="display:inline" onsubmit="return confirm('Delete section?')">
+            <button class="btn outline" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="small">Drag rows to reorder. Changes save automatically.</div>
+  <script>enableRowDrag('sectionsTable','{{ url_for("admin_sections_reorder", pid=page.id) }}');</script>
+{% endblock %}

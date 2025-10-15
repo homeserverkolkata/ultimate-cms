@@ -1,0 +1,45 @@
+
+{% set layout = data.get('layout','grid-3') %}
+{% set aspect = data.get('image_aspect','16:9').replace(':','-') %}
+<div class="section" data-aos="{{ (data.get('anim',{})).get('type','') }}" data-aos-delay="{{ (data.get('anim',{})).get('delay','') }}" data-aos-duration="{{ (data.get('anim',{})).get('duration','') }}">
+  <div class="section-title">
+    <h2 class="{{ data.get('title_size','text-xl') }}">{{ s.title or 'Cards' }}</h2>
+    <span class="small">{{ snippet('cards.section.tagline','Cards can be placed anywhere') }}</span>
+  </div>
+
+  {% if layout.startswith('grid') %}
+    {% set cols = 3 if layout=='grid-3' else 4 if layout=='grid-4' else 2 %}
+    <div class="grid cards" style="grid-template-columns:repeat({{cols}},minmax(0,1fr))">
+      {% for c in cards_for_section %}
+        <div class="card">
+          <div class="aspect aspect-{{ aspect|lower }}">
+            <img src="{{ c.image_url }}" alt="{{ c.title }}">
+          </div>
+          <h3 class="{{ data.get('card_title_size','text-lg') }}">{{ c.title }}</h3>
+          <p class="{{ data.get('card_text_size','text-md') }}">{{ c.subtitle }}</p>
+          <a class="btn" href="{{ c.cta_link }}">{{ c.cta_text }}</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% elif layout == 'carousel' %}
+    <div class="swiper">
+      <div class="swiper-wrapper">
+        {% for c in cards_for_section %}
+        <div class="swiper-slide">
+          <div class="card">
+            <div class="aspect aspect-{{ aspect|lower }}">
+              <img src="{{ c.image_url }}" alt="{{ c.title }}">
+            </div>
+            <h3 class="{{ data.get('card_title_size','text-lg') }}">{{ c.title }}</h3>
+            <p class="{{ data.get('card_text_size','text-md') }}">{{ c.subtitle }}</p>
+            <a class="btn" href="{{ c.cta_link }}">{{ c.cta_text }}</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,49 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>Menu • {{ menu.name }}</h2>
+  <div class="card">
+    <h3>Items</h3>
+    <table class="table" id="menuTable">
+      <thead><tr><th>Order</th><th>Label</th><th>Destination</th><th></th></tr></thead>
+      <tbody>
+        {% for it in menu.items %}
+        <tr data-id="{{ it.id }}">
+          <td>{{ it.order }}</td>
+          <td>{{ it.label }}</td>
+          <td>
+            {% if it.page_id %}
+              page: <code class="inline">{{ (pages|selectattr('id','equalto', it.page_id)|list).0.slug }}</code>
+            {% else %}
+              url: <code class="inline">{{ it.url }}</code>
+            {% endif %}
+          </td>
+          <td style="text-align:right">
+            <form method="post" action="{{ url_for('admin_menuitem_delete', iid=it.id) }}" style="display:inline" onsubmit="return confirm('Delete item?')">
+              <button class="btn outline" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="small">Drag rows to reorder. Changes save automatically.</div>
+  </div>
+
+  <div class="section">
+    <h3>Add Item</h3>
+    <form method="post" class="form-grid">
+      <div><label>Label</label><input type="text" name="label" required></div>
+      <div><label>Link to Page</label>
+        <select name="page_id">
+          <option value="">— none —</option>
+          {% for p in pages %}<option value="{{ p.id }}">{{ p.title }} ({{ p.slug }})</option>{% endfor %}
+        </select>
+      </div>
+      <div><label>Or URL</label><input type="text" name="url" placeholder="/donate or https://..."></div>
+      <div><button class="btn" type="submit">Add</button></div>
+    </form>
+  </div>
+
+  <script>enableRowDrag('menuTable','{{ url_for("admin_menu_reorder", mid=menu.id) }}');</script>
+{% endblock %}

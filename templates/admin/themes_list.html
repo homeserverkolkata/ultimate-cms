@@ -1,0 +1,32 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+    <h2>Themes</h2>
+    <a class="btn" href="{{ url_for('admin_themes_new') }}">New Theme</a>
+  </div>
+  <table class="table">
+    <thead><tr><th>ID</th><th>Name</th><th>Gradient</th><th>Text</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+      {% for t in themes %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td>{{ t.name }}</td>
+        <td>
+          <span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:linear-gradient(90deg, {{ t.gradient_from }}, {{ t.gradient_to }}); vertical-align:middle"></span>
+          <code class="inline">{{ t.gradient_from }}</code> → <code class="inline">{{ t.gradient_to }}</code>
+        </td>
+        <td><code class="inline">{{ t.text_color }}</code></td>
+        <td>{% if settings.active_theme_id == t.id %}✅{% else %}—{% endif %}</td>
+        <td style="text-align:right">
+          {% if settings.active_theme_id != t.id %}
+          <form method="post" action="{{ url_for('admin_themes_activate', tid=t.id) }}" style="display:inline"><button class="btn" type="submit">Activate</button></form>
+          {% endif %}
+          <a class="btn outline" href="{{ url_for('admin_themes_edit', tid=t.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin_themes_delete', tid=t.id) }}" style="display:inline" onsubmit="return confirm('Delete theme?')"><button class="btn outline" type="submit">Delete</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

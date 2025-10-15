@@ -1,0 +1,20 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>{{ 'Edit Post' if post else 'New Post' }}</h2>
+  <form method="post" class="form-grid">
+    <div><label>Slug</label><input type="text" name="slug" value="{{ post.slug if post else '' }}"></div>
+    <div><label>Title</label><input type="text" name="title" value="{{ post.title if post else '' }}"></div>
+    <div><label>Author</label><input type="text" name="author" value="{{ post.author if post else 'Admin' }}"></div>
+    <div><label>Tags</label><input type="text" name="tags" value="{{ post.tags if post else '' }}"></div>
+    <div class="form-grid single">
+      <label>Cover Image URL</label><input type="text" name="cover_image" value="{{ post.cover_image if post else '/static/img/hero2.png' }}">
+      <label>Body (HTML allowed)</label><textarea class="wys" name="body">{{ post.body if post else '' }}</textarea>
+    </div>
+    <div><label>Published</label>
+      <select name="published"><option value="1" {% if post and post.published %}selected{% endif %}>Yes</option><option value="0" {% if post and not post.published %}selected{% endif %}>No</option></select>
+    </div>
+    <div><button class="btn" type="submit">Save</button></div>
+  </form>
+  <script>document.addEventListener('DOMContentLoaded', ()=>{ initWysiwyg('textarea.wys'); });</script>
+{% endblock %}

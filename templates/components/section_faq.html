@@ -1,0 +1,12 @@
+
+<div class="section" data-aos="{{ (data.get('anim',{})).get('type','') }}" data-aos-delay="{{ (data.get('anim',{})).get('delay','') }}" data-aos-duration="{{ (data.get('anim',{})).get('duration','') }}">
+  {% if s.title %}<div class="section-title"><h2 class="{{ data.get('title_size','text-xl') }}">{{ s.title }}</h2></div>{% endif %}
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    {% for item in data.get('items',[]) %}
+      <div class="card">
+        <h3 class="{{ data.get('card_title_size','text-lg') }}">{{ item.q }}</h3>
+        <p class="{{ data.get('card_text_size','text-md') }}">{{ item.a }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>

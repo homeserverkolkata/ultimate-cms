@@ -1,0 +1,12 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>{{ 'Edit Snippet' if snip else 'New Snippet' }}</h2>
+  <form method="post" class="form-grid single">
+    <div><label>Key</label><input type="text" name="key" value="{{ snip.key if snip else '' }}" placeholder="home.h1"></div>
+    <div><label>Description (optional)</label><input type="text" name="description" value="{{ snip.description if snip else '' }}" placeholder="Homepage main heading"></div>
+    <div><label>Content (HTML allowed)</label><textarea class="wys" name="content">{{ snip.content if snip else '' }}</textarea></div>
+    <div><button class="btn" type="submit">Save</button></div>
+  </form>
+  <script>document.addEventListener('DOMContentLoaded', ()=>{ initWysiwyg('textarea.wys'); });</script>
+{% endblock %}

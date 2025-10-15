@@ -1,0 +1,29 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>Analytics</h2>
+  <div class="grid" style="grid-template-columns:2fr 1fr">
+    <div class="card">
+      <h3>Page Views (last 14 days)</h3>
+      <canvas id="pvChart" width="300" height="120"></canvas>
+    </div>
+    <div class="card">
+      <h3>Top Paths</h3>
+      <table class="table">
+        <thead><tr><th>Path</th><th>Views</th></tr></thead>
+        <tbody>
+          {% for path, n in top_paths %}
+          <tr><td>{{ path }}</td><td>{{ n }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const labels = {{ labels|tojson }};
+    const data = {{ series|tojson }};
+    const ctx = document.getElementById('pvChart').getContext('2d');
+    new Chart(ctx, { type: 'line', data: { labels, datasets: [{ label: 'Views', data }] }, options: { plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} } });
+  </script>
+{% endblock %}

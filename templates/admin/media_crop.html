@@ -1,0 +1,49 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>Crop Image</h2>
+  <div class="grid" style="grid-template-columns:2fr 1fr">
+    <div class="card">
+      <link href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" rel="stylesheet">
+      <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+      <img id="cropImg" src="{{ media.url }}" style="max-width:100%">
+    </div>
+    <div class="card">
+      <form method="post" id="cropForm" class="form-grid single">
+        <div><label>Aspect Preset</label>
+          <select id="aspect">
+            <option value="NaN">Free</option>
+            <option value="1">1:1</option>
+            <option value="4/3">4:3</option>
+            <option value="16/9">16:9</option>
+            <option value="21/9">21:9</option>
+            <option value="3/4">3:4</option>
+          </select>
+        </div>
+        <div><label>Target Width (px, optional)</label><input type="number" name="target_w" placeholder="e.g., 1200"></div>
+        <div><label>Target Height (px, optional)</label><input type="number" name="target_h" placeholder="e.g., 675"></div>
+        <input type="hidden" name="x"><input type="hidden" name="y">
+        <input type="hidden" name="width"><input type="hidden" name="height">
+        <div><button class="btn" type="submit">Crop & Save</button> <a class="btn outline" href="{{ url_for('admin_media') }}">Cancel</a></div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const img = document.getElementById('cropImg');
+    let cropper;
+    img.addEventListener('load', () => {
+      cropper = new Cropper(img, { viewMode: 1, autoCropArea: 1 });
+    });
+    document.getElementById('aspect').addEventListener('change', (e) => {
+      const v = e.target.value;
+      cropper.setAspectRatio(isNaN(v) ? NaN : eval(v));
+    });
+    document.getElementById('cropForm').addEventListener('submit', (e) => {
+      const data = cropper.getData(true);
+      e.target.querySelector('input[name="x"]').value = data.x;
+      e.target.querySelector('input[name="y"]').value = data.y;
+      e.target.querySelector('input[name="width"]').value = data.width;
+      e.target.querySelector('input[name="height"]').value = data.height;
+    });
+  </script>
+{% endblock %}

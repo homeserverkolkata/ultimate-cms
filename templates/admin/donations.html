@@ -1,0 +1,24 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>Donations</h2>
+  <table class="table">
+    <thead><tr>
+      <th>ID</th><th>Amount</th><th>Status</th><th>Method</th><th>Order ID</th><th>Payment ID</th><th>Verified</th><th>When</th>
+    </tr></thead>
+    <tbody>
+      {% for p in payments %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>₹ {{ '%.2f' % (p.amount/100) }}</td>
+        <td>{{ p.status }}</td>
+        <td>{{ p.method }}</td>
+        <td><code class="inline">{{ p.rzp_order_id }}</code></td>
+        <td><code class="inline">{{ p.rzp_payment_id }}</code></td>
+        <td>{{ '✅' if p.verified else '—' }}</td>
+        <td>{{ p.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

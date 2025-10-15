@@ -1,0 +1,27 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+    <h2>Pages</h2>
+    <a class="btn" href="{{ url_for('admin_pages_new') }}">New Page</a>
+  </div>
+  <table class="table">
+    <thead><tr><th>ID</th><th>Title</th><th>Slug</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for p in pages %}
+      <tr>
+        <td>{{ p.id }}</td><td>{{ p.title }}</td><td><code class="inline">{{ p.slug }}</code></td>
+        <td>{{ p.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td style="text-align:right">
+          <a class="btn outline" href="{{ url_for('admin_pages_edit', pid=p.id) }}">Edit</a>
+          <a class="btn" href="{{ url_for('admin_sections_list', pid=p.id) }}">Sections</a>
+          <form method="post" action="{{ url_for('admin_pages_delete', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Delete page?')">
+            <button class="btn outline" type="submit">Delete</button>
+          </form>
+          <a class="btn" href="{{ url_for('page', slug=p.slug) }}" target="_blank">View</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

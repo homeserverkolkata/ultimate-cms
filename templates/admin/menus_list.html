@@ -1,0 +1,17 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>Menus</h2>
+  <table class="table">
+    <thead><tr><th>Name</th><th>Items</th><th></th></tr></thead>
+    <tbody>
+      {% for m in menus %}
+      <tr>
+        <td>{{ m.name }}</td>
+        <td>{{ m.items|length }}</td>
+        <td style="text-align:right"><a class="btn" href="{{ url_for('admin_menu_detail', mid=m.id) }}">Manage</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

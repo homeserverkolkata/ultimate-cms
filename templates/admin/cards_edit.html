@@ -1,0 +1,13 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>{{ 'Edit Card' if card else 'New Card' }}</h2>
+  <form method="post" class="form-grid">
+    <div><label>Title</label><input type="text" name="title" value="{{ card.title if card else '' }}"></div>
+    <div><label>Subtitle</label><input type="text" name="subtitle" value="{{ card.subtitle if card else '' }}"></div>
+    <div><label>CTA Text</label><input type="text" name="cta_text" value="{{ card.cta_text if card else 'Learn more' }}"></div>
+    <div><label>CTA Link</label><input type="text" name="cta_link" value="{{ card.cta_link if card else '/' }}"></div>
+    <div class="form-grid single"><label>Image URL</label><input type="text" name="image_url" value="{{ card.image_url if card else '/static/img/card1.png' }}"></div>
+    <div><button class="btn" type="submit">Save</button></div>
+  </form>
+{% endblock %}

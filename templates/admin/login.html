@@ -1,0 +1,37 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='img/favicon.svg') }}">
+        <div>Admin Login</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section" style="max-width:520px">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" class="form-grid single">
+      <div><label>Username</label><input type="text" name="username" placeholder="admin" value="admin"></div>
+      <div><label>Password</label><input type="password" name="password" placeholder="••••••" value="admin"></div>
+      <div><button class="btn" type="submit">Login</button></div>
+      <div class="small">Default users: admin/admin • editor/editor • viewer/viewer</div>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <div class="stats">
+    <div class="stat"><div class="small">Pages</div><div style="font-size:1.8rem">{{ page_count }}</div></div>
+    <div class="stat"><div class="small">Cards</div><div style="font-size:1.8rem">{{ card_count }}</div></div>
+    <div class="stat"><div class="small">Payments</div><div style="font-size:1.8rem">{{ pay_count }}</div></div>
+    <div class="stat"><div class="small">Posts</div><div style="font-size:1.8rem">{{ post_count }}</div></div>
+    <div class="stat"><div class="small">Snippets</div><div style="font-size:1.8rem">{{ snippet_count }}</div></div>
+  </div>
+{% endblock %}

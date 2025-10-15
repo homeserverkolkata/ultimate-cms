@@ -1,0 +1,31 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>{{ 'Edit Theme' if theme else 'New Theme' }}</h2>
+  {% set tk = tokens if tokens is defined else (theme.tokens_json|loads) if theme and theme.tokens_json else {'radius':'1rem','shadow':'0 4px 20px rgba(0,0,0,.08)','content_width':'1100px'} %}
+  <form method="post" class="form-grid">
+    <div><label>Name</label><input type="text" name="name" value="{{ theme.name if theme else '' }}"></div>
+    <div><label>Gradient From</label><input type="text" name="gradient_from" value="{{ theme.gradient_from if theme else '#14b8a6' }}"></div>
+    <div><label>Gradient To</label><input type="text" name="gradient_to" value="{{ theme.gradient_to if theme else '#06b6d4' }}"></div>
+    <div><label>Text Color</label><input type="text" name="text_color" value="{{ theme.text_color if theme else '#ffffff' }}"></div>
+
+    <div><label>Border Radius</label><input type="text" name="radius" value="{{ tk.radius }}"></div>
+    <div><label>Shadow</label><input type="text" name="shadow" value="{{ tk.shadow }}"></div>
+    <div><label>Content Width</label><input type="text" name="content_width" value="{{ tk.content_width }}"></div>
+
+    <div><button class="btn" type="submit">Save</button> <a class="btn outline" href="{{ url_for('admin_themes_list') }}">Back</a></div>
+  </form>
+
+  <div class="section">
+    <h3>Live Preview</h3>
+    <div class="card">
+      <div class="preview-hero">
+        <div class="small">Gradient preview</div>
+        <h3>NovaCMS Ultimate</h3>
+        <p>Build • Edit • Animate • Accept Payments</p>
+        <a class="btn">CTA</a>
+      </div>
+    </div>
+    <div class="small" style="margin-top:.4rem">Adjust colors above to preview. Changes apply after saving.</div>
+  </div>
+{% endblock %}

@@ -1,0 +1,20 @@
+
+{% extends "base_public.html" %}
+{% block content %}
+  <div class="container section">
+    <h1>{{ snippet('blog.title','Blog') }}</h1>
+    <div class="grid" style="grid-template-columns:1fr">
+      {% for p in posts %}
+        <div class="post-card" data-aos="fade-up">
+          {% if p.cover_image %}<img src="{{ p.cover_image }}" alt="{{ p.title }}">{% endif %}
+          <div>
+            <h3><a href="{{ url_for('blog_post', slug=p.slug) }}">{{ p.title }}</a></h3>
+            <div class="small">By {{ p.author }} • {{ p.created_at.strftime("%Y-%m-%d") }} • Tags: {{ p.tags }}</div>
+            <p class="small">{{ (p.body|striptags)[:160] }}...</p>
+            <a class="btn gray" href="{{ url_for('blog_post', slug=p.slug) }}">{{ snippet('blog.read_more','Read more') }}</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

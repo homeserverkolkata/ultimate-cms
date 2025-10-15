@@ -1,0 +1,17 @@
+
+{% extends "admin/base_admin.html" %}
+{% block content %}
+  <h2>{{ 'Edit Page' if page else 'New Page' }}</h2>
+  <form method="post" class="form-grid">
+    <div><label>Slug</label><input type="text" name="slug" placeholder="about" value="{{ page.slug if page else '' }}"></div>
+    <div><label>Title</label><input type="text" name="title" placeholder="About Us" value="{{ page.title if page else '' }}"></div>
+    <div class="form-grid single">
+      <div><label>Body (HTML allowed)</label><textarea class="wys" name="body">{{ page.body if page else '' }}</textarea></div>
+      <div><label>Hero Image URL (optional)</label><input type="text" name="hero_image" placeholder="/static/img/hero2.png" value="{{ page.hero_image if page else '' }}"></div>
+      <div><label>SEO Title</label><input type="text" name="meta_title" value="{{ page.meta_title if page else '' }}"></div>
+      <div><label>SEO Description</label><input type="text" name="meta_description" value="{{ page.meta_description if page else '' }}"></div>
+    </div>
+    <div><button class="btn" type="submit">Save</button> {% if page %}<a class="btn outline" href="{{ url_for('admin_sections_list', pid=page.id) }}">Manage Sections</a>{% endif %}</div>
+  </form>
+  <script>document.addEventListener('DOMContentLoaded', ()=>{ initWysiwyg('textarea.wys'); });</script>
+{% endblock %}

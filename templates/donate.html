@@ -1,0 +1,101 @@
+
+{% extends "base_public.html" %}
+{% block content %}
+  <div class="container section">
+    <h1 data-aos="fade">{{ snippet('donate.title','Support our work') }}</h1>
+    <p class="small" data-aos="fade-up">{{ snippet('donate.lead','Choose an amount and pay securely. Razorpay (if enabled) or direct UPI QR works in any UPI app.') }}</p>
+
+    <div class="form-grid">
+      <div>
+        <label>{{ snippet('donate.amount.label','Amount (INR)') }}</label>
+        <input id="amount" type="number" min="1" step="1" placeholder="500" value="500">
+        <div style="margin-top:.6rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+          {% for a in [99,199,299,499,999] %}
+          <button class="btn outline" type="button" onclick="setAmount({{a}})">{{ a }}</button>
+          {% endfor %}
+        </div>
+
+        <div style="margin-top:1rem">
+          {% set razorpay_ready = (settings.rzp_key_id and settings.rzp_key_secret) %}
+          {% if razorpay_ready %}
+            <button id="rzpBtn" class="btn">{{ snippet('donate.rzp.button','Pay with Razorpay') }}</button>
+            <div class="small">{{ snippet('donate.rzp.sub','Covers UPI, Cards, Netbanking, Wallets') }}</div>
+          {% else %}
+            <div class="alert info">{{ snippet('donate.rzp.missing','Razorpay not configured. Use UPI QR below.') }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <label>{{ snippet('donate.upiqr.label','UPI QR (works without Razorpay)') }}</label>
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:.8rem;padding:1rem;width:280px">
+          <img id="upiQR" src="{{ url_for('upi_qr') }}?amount=500" width="256" height="256" alt="UPI QR">
+        </div>
+        <div style="margin-top:.6rem">
+          {% set upi_id = settings.upi_id or 'your-vpa@bank' %}
+          {% set upi_name = settings.upi_name or 'Your Name' %}
+          <a id="upiDeep" class="btn secondary" href="upi://pay?pa={{ upi_id }}&pn={{ upi_name }}&am=500&tn=Donation&cu=INR">{{ snippet('donate.upi.open','Open in UPI App') }}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="small" style="margin-top:1rem">
+      {{ snippet('donate.tip','Tip: the QR updates automatically when you change the amount.') }}
+    </div>
+  </div>
+
+  <script>
+    const amountEl = document.getElementById('amount');
+    const qrImg = document.getElementById('upiQR');
+    const deepLink = document.getElementById('upiDeep');
+    function refreshQR(){
+      const amt = parseInt(amountEl.value || 0);
+      const src = '{{ url_for("upi_qr") }}?amount=' + (amt > 0 ? amt : 0) + '&_t=' + Date.now();
+      qrImg.src = src;
+      const url = new URL(deepLink.href);
+      url.searchParams.set('am', amt);
+      deepLink.href = url.toString();
+    }
+    function setAmount(a){ amountEl.value = a; refreshQR(); }
+    amountEl.addEventListener('input', refreshQR);
+    amountEl.addEventListener('change', refreshQR);
+  </script>
+
+  {% if settings.rzp_key_id and settings.rzp_key_secret %}
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    document.getElementById('rzpBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const amt = parseInt(amountEl.value || 0);
+      if(!amt || amt <= 0){ alert('Enter a valid amount'); return; }
+      try{
+        const resp = await fetch('/api/razorpay/create_order', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({amount: amt})
+        });
+        const data = await resp.json();
+        if(!data.ok){ alert(data.message || 'Failed to create order'); return; }
+        const options = {
+          key: data.key_id, amount: data.amount, currency: data.currency,
+          name: '{{ settings.site_name }}', description: 'Donation',
+          image: '{{ url_for("static", filename="img/favicon.svg") }}',
+          order_id: data.order_id,
+          handler: async function (response){
+            try{
+              const v = await fetch('/api/razorpay/verify', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify(response)
+              });
+              const vd = await v.json();
+              alert(vd.ok ? 'Payment verified. Thank you!' : 'Payment verification failed.');
+            }catch(err){ alert('Verification error'); }
+          },
+          theme: { color: '#0ea5e9' }
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+      }catch(err){ alert('Could not initialize Razorpay'); }
+    });
+  </script>
+  {% endif %}
+{% endblock %}
